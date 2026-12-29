@@ -17,7 +17,9 @@ export interface Report {
   updated_at?: string;
   resolved_at?: string;
   image_url?: string;
+  photos?: string[];
   comments?: any[];
+  supporter_count?: number;
   reporter?: string; // User's name or email who created the report
 }
 
@@ -52,8 +54,8 @@ export async function getDashboardStats(): Promise<DashboardStats> {
 
     // Get user count
     const { count: userCount, error: userError } = await supabase
-      .from("profiles")
-      .select("*", { count: "exact", head: true });
+      .from("users")
+      .select("id", { count: "exact", head: true });
 
     if (userError) console.warn("User count error:", userError);
 
@@ -167,13 +169,13 @@ export async function getCategoryDistribution() {
     );
 
     const colors = [
-      "#3B82F6",
-      "#10B981",
-      "#F59E0B",
-      "#EF4444",
-      "#8B5CF6",
-      "#06B6D4",
-      "#F97316",
+      "#0f8a75",
+      "#e0a43a",
+      "#3d6fd1",
+      "#c8553d",
+      "#7a62b8",
+      "#5d9c4a",
+      "#8a9691",
     ];
 
     return Object.entries(categoryCount).map(([name, value], index) => ({
@@ -240,29 +242,40 @@ export async function getResponseTimeData() {
   }
 }
 
+// Adds the reporter's name and first photo, which the dashboard displays.
+// Names live in "users", which only staff can read.
+async function withReporters(reports: any[]): Promise<Report[]> {
+  const ids = [...new Set(reports.map((r) => r.user_id).filter(Boolean))];
+  const names = new Map<string, string>();
+
+  if (ids.length > 0) {
+    const { data, error } = await supabase
+      .from("users")
+      .select("id, full_name, email")
+      .in("id", ids);
+    if (error) console.warn("Could not load reporter names:", error);
+    data?.forEach((u) => names.set(u.id, u.full_name || u.email));
+  }
+
+  return reports.map((report) => ({
+    ...report,
+    image_url: report.image_url || report.photos?.[0],
+    reporter: names.get(report.user_id) || "Anonymous",
+  }));
+}
+
 // Recent Reports
 export async function getRecentReports(limit: number = 10): Promise<Report[]> {
   try {
     const { data, error } = await supabase
       .from("reports")
-      .select(
-        `
-        *,
-        profiles:user_id(full_name, email)
-      `
-      )
+      .select("*")
       .order("created_at", { ascending: false })
       .limit(limit);
 
     if (error) throw error;
 
-    return (
-      data?.map((report) => ({
-        ...report,
-        reporter:
-          report.profiles?.full_name || report.profiles?.email || "Anonymous",
-      })) || []
-    );
+    return withReporters(data || []);
   } catch (error) {
     console.error("Error fetching recent reports:", error);
     return [];
@@ -272,20 +285,16 @@ export async function getRecentReports(limit: number = 10): Promise<Report[]> {
 // Report Management
 export async function updateReportStatus(reportId: string, status: string) {
   try {
-    const updateData: any = { status };
-
-    // Add resolved_at timestamp when resolving
-    if (status === "resolved") {
-      updateData.resolved_at = new Date().toISOString();
-    }
-
+    // The database sets updated_at and resolved_at itself
     const { data, error } = await supabase
       .from("reports")
-      .update(updateData)
+      .update({ status })
       .eq("id", reportId)
       .select();
 
     if (error) throw error;
+    // A blocked update returns no rows instead of an error
+    if (!data.length) throw new Error("You do not have permission to do this");
     return data[0];
   } catch (error) {
     console.error("Error updating report status:", error);
@@ -358,25 +367,20 @@ export async function getCurrentUser(): Promise<User | null> {
       return null;
     }
 
-    // Try to get profile data
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", user.id)
-      .single();
+    const { data: staff } = await supabase
+      .from("staff")
+      .select("full_name, department, role")
+      .eq("user_id", user.id)
+      .maybeSingle();
 
-    if (profileError) {
-      // Return basic user info if profile doesn't exist
-      return {
-        id: user.id,
-        email: user.email || "",
-        full_name:
-          user.user_metadata?.full_name || user.email?.split("@")[0] || "User",
-        created_at: user.created_at,
-      };
-    }
-
-    return profile;
+    return {
+      id: user.id,
+      email: user.email || "",
+      full_name: staff?.full_name || user.email?.split("@")[0] || "User",
+      department: staff?.department,
+      role: staff?.role,
+      created_at: user.created_at,
+    };
   } catch (error) {
     console.error("Error fetching current user:", error);
     return null;
@@ -386,8 +390,8 @@ export async function getCurrentUser(): Promise<User | null> {
 export async function getUsers(limit: number = 50) {
   try {
     const { data, error } = await supabase
-      .from("profiles")
-      .select("*")
+      .from("users")
+      .select("id, email, full_name, avatar_url, created_at")
       .order("created_at", { ascending: false })
       .limit(limit);
 
@@ -411,15 +415,13 @@ export async function searchReports(
   }
 ) {
   try {
-    let supabaseQuery = supabase.from("reports").select(`
-        *,
-        profiles:user_id(full_name, email)
-      `);
+    let supabaseQuery = supabase.from("reports").select("*");
 
     // Text search
     if (query) {
+      const term = `"%${query.replace(/[\\"]/g, "\\$&")}%"`;
       supabaseQuery = supabaseQuery.or(
-        `title.ilike.%${query}%,description.ilike.%${query}%,address.ilike.%${query}%`
+        `title.ilike.${term},description.ilike.${term},address.ilike.${term}`
       );
     }
 
@@ -445,7 +447,7 @@ export async function searchReports(
     const { data, error } = await supabaseQuery;
 
     if (error) throw error;
-    return data || [];
+    return withReporters(data || []);
   } catch (error) {
     console.error("Error searching reports:", error);
     return [];

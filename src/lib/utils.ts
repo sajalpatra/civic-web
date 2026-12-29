@@ -66,3 +66,15 @@ export function formatDateTime(date: Date | string): string {
     minute: "2-digit",
   });
 }
+
+/** Drops the empty parts left in older saved addresses, such as ", , ". */
+export const cleanAddress = (address?: string | null) =>
+  (address ?? "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(", ");
+
+/** "Water Issues Issue" reads as "Water Issue". */
+export const cleanTitle = (title: string) =>
+  title.replace(/\bIssues Issue$/, "Issue");

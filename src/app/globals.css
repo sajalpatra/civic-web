@@ -1,59 +1,133 @@
 @import "tailwindcss";
 
+/* The theme toggle sets `.dark` on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* CivicApp design tokens. Keep in step with civic_app/constants/theme.ts */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --canvas: #f6f7f5;
+  --surface: #ffffff;
+  --subtle: #eef1ee;
+  --line: #e2e7e3;
+  --line-strong: #c5cec8;
+  --ink: #13201c;
+  --muted: #46554f;
+  --faint: #617069;
+  --primary: #0f6b5c;
+  --primary-hover: #0b5449;
+  --primary-soft: #e6f3ef;
+  --on-primary: #ffffff;
+  --info: #2557b8;
+  --info-soft: #ebf1fc;
+  --success: #2f7a32;
+  --success-soft: #edf6eb;
+  --warning: #955305;
+  --warning-soft: #fdf4e3;
+  --danger: #b3261e;
+  --danger-soft: #fdefed;
+  --deep: #0b3b32;
+  --on-deep: #f1f8f5;
+  --on-deep-muted: #b9d3ca;
+  --accent: #e8b04b;
+
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: #0d1311;
+  --surface: #141c19;
+  --subtle: #1c2623;
+  --line: #26332e;
+  --line-strong: #3a4a44;
+  --ink: #e6eeea;
+  --muted: #a8b8b1;
+  --faint: #869790;
+  --primary: #35b093;
+  --primary-hover: #4cc3a6;
+  --primary-soft: #12322a;
+  --on-primary: #04211a;
+  --info: #8bb0f4;
+  --info-soft: #172441;
+  --success: #7cc67a;
+  --success-soft: #182b19;
+  --warning: #efb352;
+  --warning-soft: #2e2311;
+  --danger: #f28b82;
+  --danger-soft: #33191a;
+  --deep: #0f2a23;
+  --on-deep: #f1f8f5;
+  --on-deep-muted: #b9d3ca;
+  --accent: #e8b04b;
+
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-on-primary: var(--on-primary);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-deep: var(--deep);
+  --color-on-deep: var(--on-deep);
+  --color-on-deep-muted: var(--on-deep-muted);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  * {
+    border-color: var(--line);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  html {
+    scroll-behavior: smooth;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-  overflow-x: hidden; /* Prevent horizontal scroll */
-}
-
-/* Hide scrollbar completely for all browsers */
-* {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE and Edge */
-}
-
-*::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Opera */
-}
-
-/* Specific scrollbar hiding utility */
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
 
 .scrollbar-hide {
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
+  scrollbar-width: none;
 }
 
-/* Ensure main document has no scrollbar */
-html,
-body {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE and Edge */
-}
-
-html::-webkit-scrollbar,
-body::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Opera */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

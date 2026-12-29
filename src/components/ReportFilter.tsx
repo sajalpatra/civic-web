@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 
 export default function ReportFilter({
   onFilter,
@@ -27,13 +28,13 @@ export default function ReportFilter({
       className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end"
     >
       <div>
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 transition-colors duration-300">
+        <label className="mb-1.5 block text-sm font-medium text-ink">
           Status
         </label>
         <select
           value={status}
           onChange={(e) => setStatus(e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white transition-colors duration-300"
+          className="h-10 w-full rounded-lg border border-line-strong bg-surface px-3 text-sm text-ink"
         >
           <option value="">All Statuses</option>
           <option value="draft">Draft</option>
@@ -45,13 +46,13 @@ export default function ReportFilter({
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 transition-colors duration-300">
+        <label className="mb-1.5 block text-sm font-medium text-ink">
           Priority
         </label>
         <select
           value={priority}
           onChange={(e) => setPriority(e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white transition-colors duration-300"
+          className="h-10 w-full rounded-lg border border-line-strong bg-surface px-3 text-sm text-ink"
         >
           <option value="">All Priorities</option>
           <option value="low">Low</option>
@@ -62,7 +63,7 @@ export default function ReportFilter({
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 transition-colors duration-300">
+        <label className="mb-1.5 block text-sm font-medium text-ink">
           Search
         </label>
         <div className="relative">
@@ -70,10 +71,10 @@ export default function ReportFilter({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search title or address..."
-            className="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-colors duration-300"
+            className="h-10 w-full rounded-lg border border-line-strong bg-surface pl-10 pr-3 text-sm text-ink placeholder:text-faint"
           />
           <svg
-            className="absolute left-3 top-2.5 h-4 w-4 text-gray-400 dark:text-gray-500 transition-colors duration-300"
+            className="absolute left-3 top-3 h-4 w-4 text-faint"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -89,19 +90,12 @@ export default function ReportFilter({
       </div>
 
       <div className="flex gap-2">
-        <button
-          type="submit"
-          className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors duration-200"
-        >
-          Apply Filters
-        </button>
-        <button
-          type="button"
-          onClick={handleClear}
-          className="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg font-medium hover:bg-gray-200 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition-colors duration-200"
-        >
+        <Button type="submit" className="flex-1">
+          Apply filters
+        </Button>
+        <Button type="button" variant="outline" onClick={handleClear}>
           Clear
-        </button>
+        </Button>
       </div>
     </form>
   );

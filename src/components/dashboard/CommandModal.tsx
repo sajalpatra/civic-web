@@ -2,74 +2,14 @@
 
 import { useState, useEffect } from "react";
 import { Command } from "cmdk";
-import {
-  Search,
-  FileText,
-  Users,
-  BarChart3,
-  Settings,
-  Map,
-  Bell,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Search } from "lucide-react";
+import { sidebarItems } from "@/components/dashboard/Sidebar";
 
 interface CommandModalProps {
   open: boolean;
   onClose: () => void;
   onNavigate: (item: string) => void;
 }
-
-const navigationItems = [
-  {
-    id: "dashboard",
-    label: "Dashboard",
-    icon: BarChart3,
-    description: "View overview and statistics",
-  },
-  {
-    id: "reports",
-    label: "Reports",
-    icon: FileText,
-    description: "Manage citizen reports",
-  },
-  { id: "users", label: "Users", icon: Users, description: "User management" },
-  {
-    id: "map",
-    label: "Live Map",
-    icon: Map,
-    description: "View reports on map",
-  },
-  {
-    id: "notifications",
-    label: "Notifications",
-    icon: Bell,
-    description: "View notifications",
-  },
-  {
-    id: "settings",
-    label: "Settings",
-    icon: Settings,
-    description: "App settings",
-  },
-];
-
-const quickActions = [
-  {
-    id: "new-report",
-    label: "Create New Report",
-    description: "Add a new civic report",
-  },
-  {
-    id: "export-data",
-    label: "Export Data",
-    description: "Download reports as CSV",
-  },
-  {
-    id: "send-notification",
-    label: "Send Notification",
-    description: "Broadcast to users",
-  },
-];
 
 export function CommandModal({ open, onClose, onNavigate }: CommandModalProps) {
   const [search, setSearch] = useState("");
@@ -80,6 +20,7 @@ export function CommandModal({ open, onClose, onNavigate }: CommandModalProps) {
         e.preventDefault();
         onClose();
       }
+      if (e.key === "Escape") onClose();
     };
     document.addEventListener("keydown", down);
     return () => document.removeEventListener("keydown", down);
@@ -88,80 +29,48 @@ export function CommandModal({ open, onClose, onNavigate }: CommandModalProps) {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm">
-      <div className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg">
-        <Command className="mx-auto w-full overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl dark:border-gray-800 dark:bg-gray-900">
-          <div className="flex items-center border-b border-gray-200 px-3 dark:border-gray-800">
-            <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
-            <Command.Input
-              value={search}
-              onValueChange={setSearch}
-              placeholder="Search commands..."
-              className="flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-gray-500 disabled:cursor-not-allowed disabled:opacity-50 dark:placeholder:text-gray-400"
-            />
-          </div>
-          <Command.List className="max-h-[300px] overflow-y-auto overflow-x-hidden">
-            <Command.Empty className="py-6 text-center text-sm text-gray-500 dark:text-gray-400">
-              No results found.
-            </Command.Empty>
-
-            <Command.Group heading="Navigation">
-              {navigationItems.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Command.Item
-                    key={item.id}
-                    value={item.label}
-                    onSelect={() => {
-                      onNavigate(item.id);
-                      onClose();
-                    }}
-                    className="relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none aria-selected:bg-gray-100 aria-selected:text-gray-900 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 dark:aria-selected:bg-gray-800 dark:aria-selected:text-gray-50"
-                  >
-                    <Icon className="mr-2 h-4 w-4" />
-                    <div className="flex flex-col">
-                      <span>{item.label}</span>
-                      <span className="text-xs text-gray-500 dark:text-gray-400">
-                        {item.description}
-                      </span>
-                    </div>
-                  </Command.Item>
-                );
-              })}
-            </Command.Group>
-
-            <Command.Group heading="Quick Actions">
-              {quickActions.map((action) => (
-                <Command.Item
-                  key={action.id}
-                  value={action.label}
-                  onSelect={() => {
-                    // Handle quick actions
-                    console.log(`Executing: ${action.id}`);
-                    onClose();
-                  }}
-                  className="relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none aria-selected:bg-gray-100 aria-selected:text-gray-900 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 dark:aria-selected:bg-gray-800 dark:aria-selected:text-gray-50"
-                >
-                  <div className="mr-2 h-4 w-4 rounded border border-gray-300 dark:border-gray-600" />
-                  <div className="flex flex-col">
-                    <span>{action.label}</span>
-                    <span className="text-xs text-gray-500 dark:text-gray-400">
-                      {action.description}
-                    </span>
-                  </div>
-                </Command.Item>
-              ))}
-            </Command.Group>
-          </Command.List>
-
-          <div className="border-t border-gray-200 p-1 text-xs text-gray-500 dark:border-gray-800 dark:text-gray-400">
-            <div className="flex items-center justify-between px-2 py-1">
-              <span>Press ⌘K to toggle</span>
-              <span>ESC to close</span>
-            </div>
-          </div>
-        </Command>
-      </div>
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-4 pt-[15vh]"
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <Command
+        label="Go to"
+        className="w-full max-w-md overflow-hidden rounded-xl border border-line bg-surface shadow-xl"
+      >
+        <div className="flex items-center gap-2 border-b border-line px-3">
+          <Search className="h-4 w-4 shrink-0 text-faint" />
+          <Command.Input
+            autoFocus
+            value={search}
+            onValueChange={setSearch}
+            placeholder="Go to..."
+            className="h-12 w-full bg-transparent text-sm text-ink outline-none placeholder:text-faint"
+          />
+        </div>
+        <Command.List className="max-h-72 overflow-y-auto p-2">
+          <Command.Empty className="py-6 text-center text-sm text-faint">
+            No results found.
+          </Command.Empty>
+          {sidebarItems.map(({ id, label, icon: Icon }) => (
+            <Command.Item
+              key={id}
+              value={label}
+              onSelect={() => {
+                onNavigate(id);
+                onClose();
+              }}
+              className="flex cursor-pointer select-none items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink aria-selected:bg-subtle"
+            >
+              <Icon className="h-4 w-4 text-faint" />
+              {label}
+            </Command.Item>
+          ))}
+        </Command.List>
+        <div className="flex justify-between border-t border-line px-3 py-2 text-xs text-faint">
+          <span>Ctrl K or ⌘K to toggle</span>
+          <span>Esc to close</span>
+        </div>
+      </Command>
     </div>
   );
 }
